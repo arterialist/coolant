@@ -166,8 +166,8 @@ struct AutopilotTests {
 
     @Test func hottestComponentDecides() {
         var a = Autopilot()
-        var out = a.update(inputs(cpu: 70, battery: 39), seconds: 2)
-        for _ in 0..<12 { out = a.update(inputs(cpu: 70, battery: 39), seconds: 2) }
+        var out = a.update(inputs(cpu: 60, battery: 39), seconds: 2)
+        for _ in 0..<12 { out = a.update(inputs(cpu: 60, battery: 39), seconds: 2) }
         #expect(out.reason == "Battery")
     }
 
@@ -186,11 +186,30 @@ struct AutopilotTests {
         #expect(after.fraction >= out.fraction - 0.04 - 1e-9)
     }
 
-    @Test func fullSpeedByEightyDegreesWithinFiveSeconds() {
+    @Test func fullSpeedBySixtyEightDegreesWithinFiveSeconds() {
         var a = Autopilot()
-        var out = a.update(inputs(cpu: 80), seconds: 2)
-        for _ in 0..<2 { out = a.update(inputs(cpu: 80), seconds: 2) }
+        var out = a.update(inputs(cpu: 68), seconds: 2)
+        for _ in 0..<2 { out = a.update(inputs(cpu: 68), seconds: 2) }
         #expect(abs(out.fraction - 1) < 1e-9)
+    }
+
+    /// CPU medians recorded on an M3 Pro: about 45 C idle, above 48 C in 1 sample of 30 and up to
+    /// 54 C while the hottest core spikes to 74 C, and 51 C with one thread busy for minutes.
+    @Test func idleSpikesAndOneBusyThreadKeepFansAtMinimum() {
+        var a = Autopilot()
+        var peak = 0.0
+        for i in 1..<300 { peak = max(peak, a.update(inputs(cpu: i % 30 == 0 ? 54 : 45), seconds: 2).fraction) }
+        for _ in 0..<300 { peak = max(peak, a.update(inputs(cpu: 51), seconds: 2).fraction) }
+        #expect(peak == 0)
+    }
+
+    /// The median passed 68 C eleven seconds into an all-core load and settled near 76 C.
+    @Test func allCoreLoadAfterIdleReachesFullSpeedWithinSixSeconds() {
+        var a = Autopilot()
+        for _ in 0..<30 { _ = a.update(inputs(cpu: 45), seconds: 2) }
+        var out = a.update(inputs(cpu: 76), seconds: 2)
+        for _ in 0..<2 { out = a.update(inputs(cpu: 76), seconds: 2) }
+        #expect(out.fraction == 1)
     }
 
     @Test func returnsToMinimumButNeverStops() {

@@ -1,6 +1,8 @@
 import Foundation
 
 public struct AutopilotInputs: Equatable {
+    /// `cpu` is the median of the core sensors. The hottest core reads 73 C with one busy thread
+    /// and 70 C with twelve light ones, so it says nothing about how much heat there is to move.
     public var cpu, gpu, battery, ssd, ambient: Double?
     /// `ProcessInfo.ThermalState` raw value: 0 nominal, 1 fair, 2 serious, 3 critical.
     public var thermalPressure: Int
@@ -36,7 +38,8 @@ public struct Autopilot {
         }
     }
 
-    static let cpuZone = Zone(name: "CPU", soft: 60, hard: 80)
+    /// Median on an M3 Pro: 45 C idle, 51 C with one busy thread, 76 C with every core loaded.
+    static let cpuZone = Zone(name: "CPU", soft: 52, hard: 68)
     static let gpuZone = Zone(name: "GPU", soft: 55, hard: 75)
     static let ssdZone = Zone(name: "SSD", soft: 50, hard: 70)
     static let pressureFloor: [Double] = [0, 0.4, 0.85, 1]

@@ -124,7 +124,7 @@ final class AppModel: ObservableObject {
             return
         }
         let inputs = AutopilotInputs(
-            cpu: temperatures[SensorID.cpuHottest], gpu: temperatures[SensorID.gpuHottest],
+            cpu: temperatures[SensorID.cpuAverage], gpu: temperatures[SensorID.gpuHottest],
             battery: temperatures[SensorID.battery], ssd: temperatures[SensorID.ssd],
             ambient: temperatures[SensorID.ambient], thermalPressure: ProcessInfo.processInfo.thermalState.rawValue)
         let output = autopilot.update(inputs, seconds: Self.tickSeconds)

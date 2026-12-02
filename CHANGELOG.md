@@ -4,6 +4,10 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+### Fixed
+
+- Autopilot no longer runs the fans at 30 to 50% on an idle Mac. It followed the hottest core, which jumps 20 °C for a second or two whenever one thread wakes and reads the same for one busy thread as for a loaded chip. It now follows the median of the core sensors, rising from 52 °C to full speed at 68 °C.
+
 ### Changed
 
 - A constant RPM fan returns to macOS after 3 readings in a row with no CPU or GPU temperature, because the failsafe cannot protect it without one.

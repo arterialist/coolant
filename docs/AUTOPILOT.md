@@ -4,10 +4,21 @@ Autopilot computes a demand from 0 to 1 for each part and drives both fans from 
 
 | Part | Fans start rising | Full speed |
 | --- | --- | --- |
-| CPU hottest | 60 °C | 80 °C |
+| CPU median | 52 °C | 68 °C |
 | GPU hottest | 55 °C | 75 °C |
 | Battery | 32 °C, or room air + 2 °C, at most 38 °C | Start + 5 °C |
 | SSD | 50 °C | 70 °C |
+
+The CPU row uses the median of the core sensors, not the hottest one. The hottest core measures a spot of silicon a few millimetres wide, and it reads the same for one busy thread as for a loaded chip. Fans can only move the heat that has spread into the heatsink, which the median follows. Measured on the M3 Pro test machine:
+
+| Load | Hottest core | Median |
+| --- | --- | --- |
+| Idle | 52 °C, with jumps to 74 °C for a second or two | 45 °C |
+| One busy thread | 73 °C | 51 °C |
+| Twelve `yes` processes | 67 to 76 °C | 57 °C |
+| Twelve busy loops, fans at maximum | 92 to 95 °C | 74 to 77 °C |
+
+The failsafe still watches the hottest core.
 
 macOS thermal pressure sets a floor of 40%, 85% and 100% for fair, serious and critical.
 
